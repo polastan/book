@@ -87,6 +87,16 @@ fun sendEmail(context: Context) {
         Toast.makeText(context, "Нет почтового приложения", Toast.LENGTH_SHORT).show()
     }
 }
+fun openMap(context: Context) {
+    val uri = Uri.parse("geo:60.0237,30.2289?q=60.0237,30.2289(Наш офис)")
+    val intent = Intent(Intent.ACTION_VIEW, uri)
+
+    if (intent.resolveActivity(context.packageManager) != null) {
+        context.startActivity(intent)
+    } else {
+        Toast.makeText(context, "Нет приложения для карт", Toast.LENGTH_SHORT).show()
+    }
+}
 
 @Composable
 fun Greeting(name: String, modifier: Modifier = Modifier) {

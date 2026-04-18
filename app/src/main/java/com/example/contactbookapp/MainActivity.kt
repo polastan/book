@@ -17,6 +17,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.contactbookapp.ui.theme.ContactBookAppTheme
@@ -45,7 +46,7 @@ fun MainScreen() {
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-
+        val context = LocalContext.current
         Button(onClick = { }) {
             Text("Позвонить")
         }
@@ -72,6 +73,18 @@ fun openDial(context: Context) {
         context.startActivity(intent)
     } else {
         Toast.makeText(context, "Нет приложения для звонка", Toast.LENGTH_SHORT).show()
+    }
+}
+fun sendEmail(context: Context) {
+    val intent = Intent(Intent.ACTION_SENDTO).apply {
+        data = Uri.parse("mailto:contact@example.com")
+        putExtra(Intent.EXTRA_SUBJECT, "Обращение")
+    }
+
+    if (intent.resolveActivity(context.packageManager) != null) {
+        context.startActivity(intent)
+    } else {
+        Toast.makeText(context, "Нет почтового приложения", Toast.LENGTH_SHORT).show()
     }
 }
 

@@ -1,6 +1,10 @@
 package com.example.contactbookapp
 
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -57,6 +61,17 @@ fun MainScreen() {
         Button(onClick = { }) {
             Text("Поделиться контактом")
         }
+    }
+}
+fun openDial(context: Context) {
+    val intent = Intent(Intent.ACTION_DIAL).apply {
+        data = Uri.parse("tel:+74951234567")
+    }
+
+    if (intent.resolveActivity(context.packageManager) != null) {
+        context.startActivity(intent)
+    } else {
+        Toast.makeText(context, "Нет приложения для звонка", Toast.LENGTH_SHORT).show()
     }
 }
 

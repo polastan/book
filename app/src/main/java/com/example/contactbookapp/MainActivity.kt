@@ -40,26 +40,27 @@ class MainActivity : ComponentActivity() {
 }
 @Composable
 fun MainScreen() {
+    val context = LocalContext.current
+
     Column(
         modifier = Modifier
             .fillMaxSize()
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        val context = LocalContext.current
-        Button(onClick = { }) {
+        Button(onClick = { openDial(context)}) {
             Text("Позвонить")
         }
 
-        Button(onClick = { }) {
+        Button(onClick = { sendEmail(context)}) {
             Text("Написать email")
         }
 
-        Button(onClick = { }) {
+        Button(onClick = {openMap(context) }) {
             Text("Показать офис на карте")
         }
 
-        Button(onClick = { }) {
+        Button(onClick = {shareContact(context) }) {
             Text("Поделиться контактом")
         }
     }

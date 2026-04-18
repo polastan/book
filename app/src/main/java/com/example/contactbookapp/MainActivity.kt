@@ -97,6 +97,23 @@ fun openMap(context: Context) {
         Toast.makeText(context, "Нет приложения для карт", Toast.LENGTH_SHORT).show()
     }
 }
+fun shareContact(context: Context) {
+    val intent = Intent(Intent.ACTION_SEND).apply {
+        type = "text/plain"
+        putExtra(
+            Intent.EXTRA_TEXT,
+            "Контакт: +7 (495) 123-45-67, contact@example.com"
+        )
+    }
+
+    val chooser = Intent.createChooser(intent, "Поделиться через")
+
+    if (intent.resolveActivity(context.packageManager) != null) {
+        context.startActivity(chooser)
+    } else {
+        Toast.makeText(context, "Нет приложений для отправки", Toast.LENGTH_SHORT).show()
+    }
+}
 
 @Composable
 fun Greeting(name: String, modifier: Modifier = Modifier) {

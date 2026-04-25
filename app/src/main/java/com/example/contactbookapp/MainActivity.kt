@@ -7,37 +7,34 @@ import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import com.example.contactbookapp.ui.theme.ContactBookAppTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
         setContent {
             ContactBookAppTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
-                }
+                MainScreen()
             }
         }
     }
 }
+
 @Composable
 fun MainScreen() {
     val context = LocalContext.current
@@ -46,88 +43,100 @@ fun MainScreen() {
         modifier = Modifier
             .fillMaxSize()
             .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Button(onClick = { openDial(context)}) {
-            Text("Позвонить")
+        Button(
+            onClick = { callPhone(context, "+74951234567") },  // Исправлено: передаем номер
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(stringResource(R.string.call))
         }
 
-        Button(onClick = { sendEmail(context)}) {
-            Text("Написать email")
+        Button(
+            onClick = { sendEmail(context, "contact@example.com", "Контактная информация") },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(stringResource(R.string.email))
         }
 
-        Button(onClick = {openMap(context) }) {
-            Text("Показать офис на карте")
+        Button(
+            onClick = { openMap(context, 60.0237, 30.2289, "Наш офис") },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(stringResource(R.string.map))
         }
 
-        Button(onClick = {shareContact(context) }) {
-            Text("Поделиться контактом")
+        Button(
+            onClick = { shareContact(context, context.getString(R.string.contact_text)) },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(stringResource(R.string.share))
         }
     }
 }
-fun openDial(context: Context) {
-    val intent = Intent(Intent.ACTION_DIAL).apply {
-        data = Uri.parse("tel:+74951234567")
-    }
 
+// Функция для звонка (исправлена: добавлен параметр phoneNumber)
+fun callPhone(context: Context, phoneNumber: String) {
+    val intent = Intent(Intent.ACTION_DIAL, "tel:$phoneNumber".toUri())
     if (intent.resolveActivity(context.packageManager) != null) {
         context.startActivity(intent)
     } else {
-        Toast.makeText(context, "Нет приложения для звонка", Toast.LENGTH_SHORT).show()
+        Toast.makeText(context, context.getString(R.string.no_dial_app), Toast.LENGTH_SHORT).show()
     }
 }
-fun sendEmail(context: Context) {
+
+// Функция для отправки email
+fun sendEmail(context: Context, email: String, subject: String) {
     val intent = Intent(Intent.ACTION_SENDTO).apply {
-        data = Uri.parse("mailto:contact@example.com")
-        putExtra(Intent.EXTRA_SUBJECT, "Обращение")
+        data = "mailto:$email".toUri()
+        putExtra(Intent.EXTRA_SUBJECT, subject)
     }
-
     if (intent.resolveActivity(context.packageManager) != null) {
         context.startActivity(intent)
     } else {
-        Toast.makeText(context, "Нет почтового приложения", Toast.LENGTH_SHORT).show()
+        Toast.makeText(context, context.getString(R.string.no_email_app), Toast.LENGTH_SHORT).show()
     }
 }
-fun openMap(context: Context) {
-    val uri = Uri.parse("geo:60.0237,30.2289?q=60.0237,30.2289(Наш офис)")
-    val intent = Intent(Intent.ACTION_VIEW, uri)
 
-    if (intent.resolveActivity(context.packageManager) != null) {
-        context.startActivity(intent)
+// Функция для показа на карте (вынесена из sendEmail)
+fun openMap(context: Context, latitude: Double, longitude: Double, label: String) {
+    val gmmIntentUri = Uri.parse("geo:$latitude,$longitude?q=$latitude,$longitude($label)")
+    val mapIntent = Intent(Intent.ACTION_VIEW, gmmIntentUri)
+    mapIntent.setPackage("com.google.android.apps.maps")
+
+    if (mapIntent.resolveActivity(context.packageManager) != null) {
+        context.startActivity(mapIntent)
     } else {
-        Toast.makeText(context, "Нет приложения для карт", Toast.LENGTH_SHORT).show()
+        val webIntent = Intent(Intent.ACTION_VIEW,
+            Uri.parse("https://maps.google.com/?q=$latitude,$longitude"))
+        if (webIntent.resolveActivity(context.packageManager) != null) {
+            context.startActivity(webIntent)
+        } else {
+            Toast.makeText(context, context.getString(R.string.no_map_app), Toast.LENGTH_SHORT).show()
+        }
     }
 }
-fun shareContact(context: Context) {
+
+// Функция для шаринга контакта (вынесена из sendEmail)
+fun shareContact(context: Context, text: String) {
     val intent = Intent(Intent.ACTION_SEND).apply {
         type = "text/plain"
-        putExtra(
-            Intent.EXTRA_TEXT,
-            "Контакт: +7 (495) 123-45-67, contact@example.com"
-        )
+        putExtra(Intent.EXTRA_TEXT, text)
     }
-
-    val chooser = Intent.createChooser(intent, "Поделиться через")
-
+    val chooserTitle = context.getString(R.string.share_title)
+    val chooser = Intent.createChooser(intent, chooserTitle)
     if (intent.resolveActivity(context.packageManager) != null) {
         context.startActivity(chooser)
     } else {
-        Toast.makeText(context, "Нет приложений для отправки", Toast.LENGTH_SHORT).show()
+        Toast.makeText(context, context.getString(R.string.no_share_app), Toast.LENGTH_SHORT).show()
     }
-}
-
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
 }
 
 @Preview(showBackground = true)
 @Composable
 fun GreetingPreview() {
     ContactBookAppTheme {
-        Greeting("Android")
+        MainScreen()
     }
 }

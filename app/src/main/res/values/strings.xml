@@ -1,3 +1,18 @@
 <resources>
     <string name="app_name">ContactBookApp</string>
+
+    <string name="call">Позвонить</string>
+    <string name="email">Написать email</string>
+    <string name="map">Показать офис на карте</string>
+    <string name="share">Поделиться контактом</string>
+
+    <string name="no_dial_app">Нет приложения для звонка</string>
+    <string name="no_email_app">Нет почтового приложения</string>
+    <string name="no_map_app">Нет приложения для карт</string>
+    <string name="no_share_app">Нет приложений для отправки</string>
+
+    <string name="share_title">Поделиться через</string>
+
+    <string name="contact_text"> Контакт: +7 (495) 123-45-67, contact@example.com</string>
+
 </resources>
